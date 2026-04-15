@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+
+# npm / package artifacts
+*.tgz
+npm-debug.log*
+
+# test / coverage
+coverage/
+.nyc_output/
+vitest-report/
+
+# local runtime artifacts
+battle-logs/
+
+# temp files
+*.tmp
+*.temp
+
+# editor / IDE
+.idea/
+.vscode/

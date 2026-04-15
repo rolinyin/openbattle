@@ -1,0 +1,29 @@
+{
+  "current_round": 2,
+  "max_rounds": 5,
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the capital of France?",
+      "model_id": "user",
+      "timestamp": "2025-04-13T00:00:00.000Z"
+    },
+    {
+      "role": "assistant",
+      "content": "The capital of France is Paris.",
+      "model_id": "anthropic/claude-3-opus-20240229",
+      "timestamp": "2025-04-13T00:00:01.000Z"
+    },
+    {
+      "role": "assistant",
+      "content": "Paris is the capital city of France.",
+      "model_id": "openai/gpt-4-turbo-preview",
+      "timestamp": "2025-04-13T00:00:02.000Z"
+    }
+  ],
+  "models": [
+    "anthropic/claude-3-opus-20240229",
+    "openai/gpt-4-turbo-preview"
+  ],
+  "user_intervention_needed": false
+}

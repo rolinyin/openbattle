@@ -1,6 +1,6 @@
 {
   "name": "openbattle",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "AI model battle arena for comparing and testing different LLMs",
   "type": "module",
   "scripts": {

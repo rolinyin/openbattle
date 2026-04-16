@@ -3,13 +3,10 @@ import { execute as executeConnect } from './commands/connect.js';
 import { execute as executeModels } from './commands/models.js';
 import { ConfigCommand } from './commands/config.js';
 import { execute as executeBattle } from './commands/battle.js';
-import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
-import { homedir } from 'os';
 import { createInterface } from 'node:readline/promises';
 import readline from 'node:readline';
-
-const CONFIG_PATH = join(homedir(), '.config', 'openbattle', 'openbattle.json');
+import { ConfigManager } from '../config/manager.js';
+import { ConfigError } from '../config/error.js';
 
 interface REPLState {
   running: boolean;
@@ -44,6 +41,7 @@ export class REPL {
     running: true,
     battleActive: false
   };
+  private configManager = new ConfigManager();
 
   constructor() {
     this.showWelcome();
@@ -56,24 +54,19 @@ export class REPL {
     console.log(chalk.cyan.bold('║') + ' ' + chalk.dim('AI Model Battle') + ' ' + ' '.repeat(36) + chalk.cyan.bold('║'));
     console.log(chalk.cyan.bold('╚════════════════════════════════════════╝'));
     console.log();
-    this.checkConfig();
   }
 
-  private checkConfig(): void {
-    if (!existsSync(CONFIG_PATH)) {
-      console.log(chalk.yellow('⚠️  No configuration found. Run ') + chalk.cyan('/connect') + chalk.yellow(' to setup API keys.'));
-    } else {
-      try {
-        const config = JSON.parse(readFileSync(CONFIG_PATH, 'utf-8'));
-        const runnableCount = getRunnableModelCount(config);
-        if (runnableCount === 0) {
-          console.log(chalk.yellow('⚠️  No enabled models. Run ') + chalk.cyan('/connect') + chalk.yellow(' or ') + chalk.cyan('/models') + chalk.yellow(' to setup.'));
-        } else {
-          console.log(chalk.green(`✅ Ready with ${runnableCount} active model${runnableCount > 1 ? 's' : ''}`));
-        }
-      } catch {
-        console.log(chalk.yellow('⚠️  Invalid configuration. Run ') + chalk.cyan('/connect') + chalk.yellow(' to fix.'));
+  private async checkConfig(): Promise<void> {
+    try {
+      const config = await this.configManager.load();
+      const runnableCount = getRunnableModelCount(config);
+      if (runnableCount === 0) {
+        console.log(chalk.yellow('⚠️  No enabled models. Run ') + chalk.cyan('/connect') + chalk.yellow(' or ') + chalk.cyan('/models') + chalk.yellow(' to setup.'));
+      } else {
+        console.log(chalk.green(`✅ Ready with ${runnableCount} active model${runnableCount > 1 ? 's' : ''}`));
       }
+    } catch {
+      console.log(chalk.yellow('⚠️  Invalid configuration. Run ') + chalk.cyan('/config') + chalk.yellow(' to fix.'));
     }
     console.log();
   }
@@ -291,7 +284,7 @@ export class REPL {
     try {
       await executeConnect();
       console.log();
-      this.checkConfig();
+      await this.checkConfig();
     } catch (error) {
       console.error(chalk.red('❌ Connect failed:'), error);
     }
@@ -301,7 +294,7 @@ export class REPL {
     try {
       await executeModels();
       console.log();
-      this.checkConfig();
+      await this.checkConfig();
     } catch (error) {
       console.error(chalk.red('❌ Models command failed:'), error);
     }
@@ -317,13 +310,8 @@ export class REPL {
   }
 
   private async handleBattle(topic: string): Promise<void> {
-    if (!existsSync(CONFIG_PATH)) {
-      console.log(chalk.red('❌ No configuration found. Run ') + chalk.cyan('/connect') + chalk.red(' first.'));
-      return;
-    }
-
     try {
-      const config = JSON.parse(readFileSync(CONFIG_PATH, 'utf-8'));
+      const config = await this.configManager.load();
       const runnableCount = getRunnableModelCount(config);
 
       if (runnableCount === 0) {
@@ -337,11 +325,16 @@ export class REPL {
       console.log();
     } catch (error) {
       this.state.battleActive = false;
+      if (error instanceof ConfigError) {
+        console.error(chalk.red(`❌ ${error.message}`));
+        return;
+      }
       console.error(chalk.red('❌ Battle failed:'), error);
     }
   }
 
   public async start(): Promise<void> {
+    await this.checkConfig();
     while (this.state.running) {
       try {
         const userInput = await this.readCommandInput();

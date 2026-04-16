@@ -113,6 +113,7 @@ export async function execute(): Promise<void> {
   const manager = new ConfigManager();
 
   try {
+    await manager.ensureConfigFile();
     console.log(chalk.cyan('🔍 Loading configuration...'));
     const config = await manager.load();
 

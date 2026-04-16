@@ -39,8 +39,6 @@ export class ConfigManager {
   }
 
   async load(): Promise<AppConfig> {
-    await this.ensureConfigFile();
-
     try {
       const content = await fs.readFile(this.configPath, 'utf-8');
       const config = JSON.parse(content) as unknown;
@@ -48,6 +46,9 @@ export class ConfigManager {
       const configWithEnv = this.mergeEnvOverrides(validatedConfig);
       return configWithEnv;
     } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return this.mergeEnvOverrides(DEFAULT_CONFIG);
+      }
       if (error instanceof SyntaxError) {
         throw new ConfigError(`Invalid JSON in config file: ${error.message}`);
       }

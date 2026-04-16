@@ -72,7 +72,50 @@ Default config path:
 ~/.config/openbattle/openbattle.json
 ```
 
+Creation behavior:
+- `openbattle connect` will create the file if it does not exist.
+- `openbattle config` will also create the file before opening.
+- Other commands read defaults in memory when the file is missing.
+
+## Config File Structure
+
+Example:
+
+```json
+{
+  "version": "1.0.0",
+  "active_models": [
+    "gpt-4",
+    "claude-3-5-sonnet"
+  ],
+  "models": [
+    {
+      "id": "gpt-4",
+      "provider": "openai",
+      "api_key": "sk-***",
+      "enabled": true
+    },
+    {
+      "id": "claude-3-5-sonnet",
+      "provider": "anthropic",
+      "api_key": "sk-ant-***",
+      "enabled": true
+    }
+  ],
+  "battle_settings": {
+    "max_rounds": 3,
+    "peer_review": true
+  }
+}
+```
+
+Field reference:
+- `version`: config schema/application version string.
+- `active_models`: model IDs currently active in battles.
+- `models`: configured model list with provider, api key, and enable flag.
+- `battle_settings.max_rounds`: default rounds for classic mode.
+- `battle_settings.peer_review`: whether peer-review is enabled.
+
 ## License
 
 ISC
-
